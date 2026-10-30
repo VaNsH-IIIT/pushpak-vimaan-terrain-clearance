@@ -1,0 +1,149 @@
+{{DOCTYPE}}<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: workshop bench sheet. Big 3D stage with numbered callouts on the left, the build sheet (steps + hardware) on the right. */
+:root{
+  --paper:#eceeea; --stage:#e3e6e1; --panel:#f7f8f5; --ink:#18222b; --muted:#56636e; --line:#c8cfd2;
+  --accent:#2350c4; --accent-soft:#dfe6f8; --warn:#a24b07; --warn-soft:#f8e9d8; --ok:#2c7349; --ok-soft:#e0efe5;
+  --chip:#ffffff; --shadow:0 1px 2px rgba(20,30,40,.08),0 4px 14px rgba(20,30,40,.06);
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11161a; --stage:#171d22; --panel:#161c21; --ink:#e3e8ea; --muted:#9aa6af; --line:#2d363d;
+  --accent:#86a6ff; --accent-soft:#1f2a45; --warn:#f2a656; --warn-soft:#3a2915; --ok:#72c795; --ok-soft:#173225;
+  --chip:#1d252b; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11161a; --stage:#171d22; --panel:#161c21; --ink:#e3e8ea; --muted:#9aa6af; --line:#2d363d;
+  --accent:#86a6ff; --accent-soft:#1f2a45; --warn:#f2a656; --warn-soft:#3a2915; --ok:#72c795; --ok-soft:#173225;
+  --chip:#1d252b; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 var(--f-body);display:flex;flex-direction:column}
+a{color:var(--accent)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+.top .crumb{font:600 15px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--muted)}
+.top .crumb b{color:var(--ink)}
+.top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.top nav a{font:500 13px/1 var(--f-body);text-decoration:none;padding:7px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--chip)}
+.top nav a:hover{border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;flex:1;min-height:0}
+.stage{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--stage)}
+.vp{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+.vp canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vp svg.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vp .callouts{position:absolute;inset:0;pointer-events:none}
+.co{position:absolute;width:212px;padding:6px 8px 7px;background:var(--chip);border:1px solid var(--line);border-radius:7px;box-shadow:var(--shadow);font-size:12.5px;line-height:1.3;pointer-events:auto;cursor:default}
+.co .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:var(--paper);font:600 11.5px/1 var(--f-mono);margin-right:6px;vertical-align:1px}
+.co .t{font-weight:600}
+.co .s{display:block;margin-top:3px;color:var(--muted);font-size:11.5px}
+.co.compact .s{display:none}
+.co.cur{border-color:var(--accent)}
+.co.cur .n{background:var(--accent);color:#fff}
+.pin{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--ink);color:var(--paper);font:600 11.5px/22px var(--f-mono);text-align:center;box-shadow:0 0 0 2px var(--stage)}
+.pin.cur{background:var(--accent);color:#fff}
+.title-ov{position:absolute;left:16px;top:12px;right:16px;pointer-events:none}
+.title-ov .eyebrow{font:600 12px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.title-ov h1{margin:4px 0 0;font:700 30px/1.05 var(--f-display);letter-spacing:.01em;text-wrap:balance}
+.title-ov .cur-step{margin-top:6px;font:500 14px/1.35 var(--f-body);color:var(--muted);max-width:60ch}
+.hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--muted);pointer-events:none}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;border-top:1px solid var(--line);background:var(--panel)}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:7px 11px;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.stepnum{font:500 13px/1 var(--f-mono);color:var(--muted);min-width:64px;text-align:center}
+.spread{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.spread input{width:130px;accent-color:var(--accent)}
+.sep{width:1px;height:24px;background:var(--line)}
+.panel{background:var(--panel);border-left:1px solid var(--line);padding-block:18px 40px;padding-left:20px;padding-right:max(20px,env(safe-area-inset-right,0px));overflow:auto;min-width:0}
+.panel h2{margin:22px 0 8px;font:700 19px/1.1 var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.panel h2:first-child{margin-top:0}
+.lede{margin:0 0 4px;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.st{border:1px solid var(--line);border-radius:8px;background:var(--chip);overflow:hidden}
+.st>button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:baseline;width:100%;padding:9px 11px;cursor:pointer}
+.st>button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.st .k{font:600 12px/1 var(--f-mono);color:var(--muted);min-width:22px}
+.st .h{font-weight:600}
+.st .body{display:none;padding:0 11px 11px 43px}
+.st.cur{border-color:var(--accent)}
+.st.cur .k{color:var(--accent)}
+.st.cur .body{display:block}
+.st ol{margin:0;padding-left:18px;display:grid;gap:4px}
+.st .uses{margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.st .uses b{font:600 11.5px var(--f-mono);color:var(--ink)}
+.warn,.check,.note{margin-top:8px;padding:7px 9px;border-radius:6px;font-size:12.8px}
+.warn{background:var(--warn-soft);color:var(--warn)}
+.warn b,.check b,.note b{font-weight:600}
+.check{background:var(--ok-soft);color:var(--ok)}
+.note{background:var(--accent-soft);color:var(--ink)}
+.tbl-wrap{overflow-x:auto}
+table.bom{width:100%;border-collapse:collapse;font-size:12.5px}
+table.bom th{text-align:left;font:600 11px/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 6px;border-bottom:1px solid var(--line)}
+table.bom td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.bom td.num{font:600 12px var(--f-mono);white-space:nowrap}
+table.bom td.qty{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+table.bom .sp{display:block;color:var(--muted);font-size:11.8px}
+table.bom tr.cur td{background:var(--accent-soft)}
+.measure{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px}
+.legend-sw{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend-sw span{display:inline-flex;align-items:center;gap:5px}
+.legend-sw i{width:14px;height:4px;border-radius:2px;display:inline-block}
+.inset{border:1px solid var(--line);border-radius:8px;background:var(--chip);padding:10px;margin-top:8px}
+.inset svg{width:100%;height:auto;display:block}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+@media (max-width:1100px){
+  body{display:block}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .vp{flex:none;min-height:0;height:68vh}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:600px){
+  .title-ov h1{font-size:23px}
+  .title-ov .cur-step{font-size:12.5px}
+  .vp{flex:none;height:62vh}
+  .spread input{width:100px}
+  .sep{display:none}
+}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+
+<header class="top">
+  <a class="crumb" href="index.html">Pushpak Vimaan · <b>Exploded assembly views</b></a>
+  <nav id="pnav"></nav>
+</header>
+<main class="layout">
+  <section class="stage" aria-label="3D exploded view">
+    <div class="vp" id="vp">
+      <svg class="leaders" id="leaders"></svg>
+      <div class="callouts" id="callouts"></div>
+      <div class="title-ov"><div class="eyebrow" id="eyebrow"></div><h1 id="h1"></h1><div class="cur-step" id="curstep"></div></div>
+      <div class="hint">Drag to rotate · scroll or pinch to zoom · right-drag to pan</div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="bAll" type="button">All parts</button>
+      <button class="btn" id="bPrev" type="button" aria-label="Previous step">◀</button>
+      <span class="stepnum" id="stepnum">–</span>
+      <button class="btn" id="bNext" type="button" aria-label="Next step">Next step ▶</button>
+      <span class="sep"></span>
+      <label class="spread" for="spread">Spread <input id="spread" type="range" min="0" max="100" value="100"></label>
+      <button class="btn" id="bPlay" type="button">Assemble</button>
+      <span class="sep"></span>
+      <button class="btn" id="bLabels" type="button">Labels</button>
+      <button class="btn" id="bReset" type="button">Reset view</button>
+    </div>
+  </section>
+  <aside class="panel" id="panel"></aside>
+</main>
+<script type="module">
+{{LIB}}
+{{PAGE}}
+</script>

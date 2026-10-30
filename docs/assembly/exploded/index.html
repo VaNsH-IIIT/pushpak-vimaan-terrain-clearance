@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pushpak Vimaan Assembly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column bench sheet, guides listed in build order as numbered rows. */
+:root{--paper:#eceeea;--panel:#f7f8f5;--ink:#18222b;--muted:#56636e;--line:#c8cfd2;--accent:#2350c4;--accent-soft:#dfe6f8;--pla:#e2833a;--chip:#ffffff;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#11161a;--panel:#161c21;--ink:#e3e8ea;--muted:#9aa6af;--line:#2d363d;--accent:#86a6ff;--accent-soft:#1f2a45;--pla:#f09a52;--chip:#1d252b;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#11161a;--panel:#161c21;--ink:#e3e8ea;--muted:#9aa6af;--line:#2d363d;--accent:#86a6ff;--accent-soft:#1f2a45;--pla:#f09a52;--chip:#1d252b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body)}
+.wrap{max-width:880px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:600 13px/1 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1{margin:8px 0 10px;font:700 44px/1 var(--f-display);text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:64ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 30px;padding:0;list-style:none}
+.facts li{font:500 12.5px/1 var(--f-mono);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--chip)}
+ol.guides{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.g{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--chip);text-decoration:none;color:inherit}
+a.g:hover{border-color:var(--accent)}
+a.g:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.g .k{font:700 34px/1 var(--f-display);color:var(--pla)}
+.g h2{margin:0;font:700 22px/1.1 var(--f-display);letter-spacing:.01em}
+.g p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.g .go{font:600 13px/1 var(--f-body);color:var(--accent);white-space:nowrap}
+.g.wip{opacity:.62}
+.g.wip .go{color:var(--muted)}
+.how{margin-top:34px;padding:16px 18px;border-radius:10px;background:var(--accent-soft)}
+.how h3{margin:0 0 6px;font:700 18px/1 var(--f-display);text-transform:uppercase;letter-spacing:.05em}
+.how ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.foot{margin-top:24px;font-size:13px;color:var(--muted)}
+@media (max-width:560px){h1{font-size:34px}.g{grid-template-columns:40px minmax(0,1fr)}.g .go{grid-column:2}.g .k{font-size:28px}}
+</style>
+<div class="wrap">
+  <div class="eyebrow">EC4.402 Project 3 · Pushpak Vimaan</div>
+  <h1>Exploded assembly views</h1>
+  <p class="lede">Every part of the terrain-clearance drone in 3D, pulled apart along the line it goes in, with every screw, nut, standoff and cable named and counted. Open a guide, step through it, and press <b>Assemble</b> to watch the parts slide into place.</p>
+  <ul class="facts"><li>450 frame</li><li>120 mm gear</li><li>Pixhawk 2.4.8 · PX4</li><li>Pi 5 + CamArray HAT</li><li>2 × OV9281, 60 mm baseline</li><li>60° tilt · 10 / 20 cm clearance</li></ul>
+  <ol class="guides" id="guides"></ol>
+  <div class="how"><h3>How to use a guide</h3><ul>
+    <li><b>Drag</b> to rotate, <b>scroll or pinch</b> to zoom, <b>right-drag</b> to pan.</li>
+    <li><b>Next step</b> shows only the parts for that step, highlighted, with their labels. <b>Assemble</b> slides them in.</li>
+    <li>The panel on the right (below, on a phone) lists the steps, the full hardware table with quantities, and what to measure when the parts arrive.</li>
+    <li>"Left" and "right" always mean the drone's own sides, looking forward from behind it. Front = the red arms.</li></ul></div>
+  <p class="foot">Sizes come from datasheets, the real camera-wedge STL and <code>config/drone.yaml</code>. Parts whose sizes aren't published are flagged "measure" on each page.</p>
+</div>
+<script>
+const G = [
+  ['frame', 'Frame', 'Plates, arms, solder leads, printed 120 mm landing gear.'],
+  ['motor-arm', 'Motor arm', '2212 motor, 30 A ESC, zip ties, bullets, prop adapter, prop. Motor numbers and spin.'],
+  ['flight-controller', 'Flight controller', 'Pixhawk on foam, power module and receiver inside the frame, ESC leads, buzzer, safety switch.'],
+  ['pi-deck', 'Pi 5 deck', 'Printed deck over the Pixhawk, Pi 5 + cooler, CamArray HAT, ribbons, UBEC power, UART to TELEM2.'],
+  ['camera-mount', 'Camera mount', 'The real 60° wedge STL, both OV9281 boards on VHB, IR projector, ribbon route, focus and lock.'],
+  ['underside', 'Underside', 'Battery and strap, MicoAir MTF-01, optional Sharp sensor, tether.'],
+  ['whole-drone', 'Whole drone', 'Everything together, exploded by sub-assembly, with the cable routes.'],
+];
+const READY = new Set(["frame", "motor-arm", "flight-controller", "pi-deck", "camera-mount", "underside", "whole-drone"]);
+document.getElementById('guides').innerHTML = G.map(([f, t, d], i) => READY.has(f)
+  ? `<li><a class="g" href="${f}.html"><span class="k">${i + 1}</span><span><h2>${t}</h2><p>${d}</p></span><span class="go">Open ▶</span></a></li>`
+  : `<li><div class="g wip"><span class="k">${i + 1}</span><span><h2>${t}</h2><p>${d}</p></span><span class="go">Being built</span></div></li>`).join('');
+</script>
