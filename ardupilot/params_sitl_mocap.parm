@@ -1,0 +1,18 @@
+# SITL only, loaded AFTER params_pushpak.parm and params_sitl_overrides.parm (sitl/fresh_ardupilot.sh with
+# PARAMS_EXTRA=ardupilot/params_sitl_mocap.parm). Motion capture: horizontal position, height AND heading come
+# from the mocap as VISION_POSITION_ESTIMATE (flight/mocap.py); compass and GPS off (ArduPilot's OptiTrack guide).
+GPS1_TYPE 0
+FLOW_TYPE 0
+VISO_TYPE 1
+EK3_SRC1_POSXY 6
+EK3_SRC1_VELXY 0
+EK3_SRC1_POSZ 6
+EK3_SRC1_VELZ 0
+EK3_SRC1_YAW 6
+COMPASS_USE 0
+COMPASS_USE2 0
+COMPASS_USE3 0
+# VISO_* sub-parameters exist only after VISO_TYPE is set and the autopilot rebooted (second load pass).
+VISO_DELAY_MS 10
+VISO_POS_M_NSE 0.02
+VISO_YAW_M_NSE 0.05

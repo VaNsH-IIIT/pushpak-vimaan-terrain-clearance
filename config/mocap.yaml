@@ -1,0 +1,6 @@
+# Motion-capture link (mocap_exp branch, flight/mocap.py). Fill in on the day in the lab (Debug/Mocap_Setup.md).
+system: optitrack            # OptiTrack Motive, NatNet streaming (Edit -> Settings -> Streaming)
+server_ip: 192.168.1.10      # the Motive PC on the lab network   <- CHANGE
+client_ip: 192.168.1.50      # the Pi 4's address on the same network   <- CHANGE
+multicast: true              # match Motive's "Transmission Type"
+rigid_body_id: 1             # Streaming ID of the drone's rigid body in Motive
