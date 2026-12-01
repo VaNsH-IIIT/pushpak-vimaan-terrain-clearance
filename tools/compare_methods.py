@@ -170,9 +170,9 @@ def stress_section(names):
     print("|---|---|" + "---|" * len(names))
     for key, title in SCENARIOS:
         rs = {n: [r for r in st[n] if r.get("label") == key] for n in names}
-        rows = [("finished + landed", lambda r: f"{sum(x.get('result') == 'DONE' for x in r)}/{len(r)}"),
+        rows = [("landed + disarmed safely", lambda r: f"{sum(x.get('result') == 'DONE' for x in r)}/{len(r)}"),
                 ("lowest true clearance", lambda r: f"{worst(r, 'min_true_clearance_m', min) * 100:.1f} cm"),
-                ("course reached", lambda r: f"{worst(r, 'x_reached_m', min):.2f} m of 6.2"),
+                ("course flown (end at 6.2 m)", lambda r: f"{worst(r, 'x_reached_m', min):.2f} m"),
                 ("position error, worst", lambda r: f"{worst(r, 'pos_err_max_m') * 1000:.0f} mm"),
                 ("cross-track drift, worst", lambda r: f"{worst(r, 'cross_track_max_m') * 1000:.0f} mm"),
                 ("vision-lost hovers / landed for it", lambda r: f"{sum(x.get('vision_lost_events', 0) for x in r)} / "
