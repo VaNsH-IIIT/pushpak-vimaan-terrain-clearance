@@ -156,7 +156,8 @@ def main(argv=None):
 
 SCENARIOS = [("harsh_camera", "Harsh camera: 1 px noise, 20 % missed detections, 100 ms delay"),
              ("no_markers_gap", "No readable markers 2.3-2.7 m (floor before the 15 cm box)"),
-             ("no_markers_box", "No readable markers 3.7-4.0 m (most of the 20 cm box top)")]
+             ("no_markers_box", "No readable markers 3.7-4.0 m (most of the 20 cm box top)"),
+             ("no_markers_long", "No readable markers for 1 m (2.2-3.2 m): longer than the camera sees")]
 
 
 def stress_section(names):
@@ -176,6 +177,11 @@ def stress_section(names):
                 ("cross-track drift, worst", lambda r: f"{worst(r, 'cross_track_max_m') * 1000:.0f} mm"),
                 ("vision-lost hovers / landed for it", lambda r: f"{sum(x.get('vision_lost_events', 0) for x in r)} / "
                                                                 f"{sum(bool(x.get('landed_vision_lost')) for x in r)}")]
+        if key == "no_markers_long":
+            rows += [("drift while hovering + landing blind, worst",
+                      lambda r: f"{worst(r, 'lost_drift_max_m') * 1000:.0f} mm"),
+                     ("position-estimate error while blind, worst",
+                      lambda r: f"{worst(r, 'lost_pos_err_max_m') * 1000:.0f} mm")]
         for i, (lab, f) in enumerate(rows):
             print(f"| {title if i == 0 else ''} | {lab} | " + " | ".join(f(rs[n]) for n in names) + " |")
 
