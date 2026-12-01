@@ -25,9 +25,11 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "b74751e"          # shared base: ArUco clearance, Pi 4, external-navigation plumbing
 METHODS = {
     "no mocap (markers)": dict(branch="ardupilot-migration", path="reports/nomocap/summary.jsonl",
+                               stress="reports/stress_nomocap/summary.jsonl",
                                code=["flight/marker_position.py", "flight/tfluna.py", "config/markers_course.yaml"],
                                params="ardupilot/params_sitl_extnav.parm"),
-    "mocap": dict(branch="mocap_exp", path="reports/mocap/summary.jsonl", code=["flight/mocap.py", "config/mocap.yaml"],
+    "mocap": dict(branch="mocap_exp", path="reports/mocap/summary.jsonl", stress="reports/stress_mocap/summary.jsonl",
+                  code=["flight/mocap.py", "config/mocap.yaml"],
                   params="ardupilot/params_sitl_mocap.parm"),
 }
 
@@ -149,6 +151,33 @@ def main(argv=None):
             print(f"| {mode} | {lab} | " + " | ".join(cells) + " |")
     plot(results, Path(a.png))
     print(f"\n![comparison]({Path(a.png).name})")
+    stress_section(names)
+
+
+SCENARIOS = [("harsh_camera", "Harsh camera: 1 px noise, 20 % missed detections, 100 ms delay"),
+             ("no_markers_gap", "No readable markers 2.3-2.7 m (floor before the 15 cm box)"),
+             ("no_markers_box", "No readable markers 3.7-4.0 m (most of the 20 cm box top)")]
+
+
+def stress_section(names):
+    try:
+        st = {n: load_runs(METHODS[n]["branch"], METHODS[n]["stress"]) for n in names}
+    except subprocess.CalledProcessError:
+        return
+    print("\n## Stress tests (10 cm mode, full course, 2 seeds each)\n")
+    print("| scenario | metric | " + " | ".join(names) + " |")
+    print("|---|---|" + "---|" * len(names))
+    for key, title in SCENARIOS:
+        rs = {n: [r for r in st[n] if r.get("label") == key] for n in names}
+        rows = [("finished + landed", lambda r: f"{sum(x.get('result') == 'DONE' for x in r)}/{len(r)}"),
+                ("lowest true clearance", lambda r: f"{worst(r, 'min_true_clearance_m', min) * 100:.1f} cm"),
+                ("course reached", lambda r: f"{worst(r, 'x_reached_m', min):.2f} m of 6.2"),
+                ("position error, worst", lambda r: f"{worst(r, 'pos_err_max_m') * 1000:.0f} mm"),
+                ("cross-track drift, worst", lambda r: f"{worst(r, 'cross_track_max_m') * 1000:.0f} mm"),
+                ("vision-lost hovers / landed for it", lambda r: f"{sum(x.get('vision_lost_events', 0) for x in r)} / "
+                                                                f"{sum(bool(x.get('landed_vision_lost')) for x in r)}")]
+        for i, (lab, f) in enumerate(rows):
+            print(f"| {title if i == 0 else ''} | {lab} | " + " | ".join(f(rs[n]) for n in names) + " |")
 
 
 if __name__ == "__main__":
